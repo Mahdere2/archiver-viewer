@@ -35,7 +35,7 @@ Versions follow [Semantic Versioning](https://semver.org/). The last original re
 
 | Version | Content |
 |---|---|
-| `1.6.0-next.N` | A preview of every push to `next`, on the [releases page](https://github.com/carneirofc/archiver-viewer/releases) |
+| `1.6.0-next.N` | A preview of every push to `next`, with the evidence that it matches v1.5.2, on the [releases page](https://github.com/carneirofc/archiver-viewer/releases) |
 | `1.6.0` | Milestones 1 to 4: same behaviour as 1.5.2, new toolchain and tests |
 | `1.6.x` | Milestone 5: bug fixes |
 | `1.7.0` and later | Milestones 6 and 7: refactoring, a configurable archiver address and upgrades |

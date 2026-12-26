@@ -34,7 +34,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Test
-        run: pnpm test
+        run: pnpm test --coverage --json --outputFile=coverage/results.json
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Compute version
         id: version
@@ -54,7 +62,6 @@ jobs:
           zip -qr "${name}.zip" "${name}"
           tar -czf "${name}.tar.gz" "${name}"
           rm -r "${name}"
-          sha256sum "${name}.zip" "${name}.tar.gz" > SHA256SUMS
 
       - name: Upload site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -72,8 +79,70 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  image:
+  evidence:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Download site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: build
+
+      - name: Download coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: coverage
+
+      - name: Compare with the released version
+        run: scripts/compare-release.sh 1.5.2 build
+
+      - name: Collect evidence
+        run: .github/next/collect-evidence.sh "${VERSION}" release-evidence
+
+      - name: Upload evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence
+          path: release-evidence
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload failed browser reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed-browser-reports
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  image:
+    needs: [build, evidence]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -122,7 +191,7 @@ jobs:
           docker push "${IMAGE}:next"
 
   release:
-    needs: [build, image]
+    needs: [build, evidence, image]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -139,9 +208,18 @@ jobs:
           name: packages
           path: dist
 
+      - name: Download evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evidence
+          path: evidence
+
       - name: Publish prerelease
         run: |
+          mv evidence/*.zip evidence/*.png dist/
+          (cd dist && sha256sum -- *.zip *.tar.gz > SHA256SUMS)
           envsubst '${GITHUB_REPOSITORY} ${GITHUB_SHA} ${VERSION}' < .github/next/release-notes.md > notes.md
+          sed 's/^## /### /' evidence/summary.md >> notes.md
           gh release create "v${VERSION}" dist/* \
             --prerelease \
             --target "${GITHUB_SHA}" \
