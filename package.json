@@ -121,6 +121,9 @@
     "build": "rm -rfv build/*; pnpm run update-version; NODE_ENV=production webpack",
     "start": "pnpm run update-version; NODE_ENV=development webpack serve --host 127.0.0.1 --https",
     "build:analyze": "pnpm run build --env.addons=bundleanalyzer",
-    "test": "jest"
+    "test": "jest",
+    "e2e": "playwright test --project=functional",
+    "e2e:compare-release": "scripts/compare-release.sh",
+    "e2e:typecheck": "tsc -p e2e/tsconfig.json"
   }
 }
