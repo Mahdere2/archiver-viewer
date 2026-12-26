@@ -62,7 +62,7 @@ describe('Checkbox Component', () => {
             );
 
             const element_on = screen.getByTestId("checkbox")
-            expect(element_on).toHaveStyle("background: darkblue")
+            expect(element_on).toHaveStyle("background: blue")
         });
     })
 
