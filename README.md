@@ -22,3 +22,6 @@ pnpm run build
 ![Chart](./imgs/chart.png)
 ![SearchResults](./imgs/menu.png)
 
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for the plan of this fork.
