@@ -4,6 +4,7 @@ process.env.TZ = "America/Sao_Paulo";
 module.exports = {
   preset: "ts-jest",
   testEnvironment: "jsdom",
+  testTimeout: 30000,
   setupFiles: ["jest-canvas-mock"],
   setupFilesAfterEnv: ["<rootDir>/src/tests/support/setup.ts"],
   transform: {

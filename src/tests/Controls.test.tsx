@@ -13,6 +13,10 @@ function element_present(text: string){
 }
 
 describe('Controls Component', () => {
+    afterEach(() => {
+        jest.useRealTimers();
+    })
+
     it("Component renders", () => {
         act(() => {
             render(
@@ -145,6 +149,7 @@ describe('Controls Component', () => {
     })
 
     it("Now button", async () => {
+        jest.useFakeTimers({ now: new Date("2023-10-02T14:09:23.999Z") });
         await act( async () => {
             const now = (new Date()).toLocaleString('pt-BR');
             await handlers.updateEndNow();
@@ -159,8 +164,10 @@ describe('Controls Component', () => {
     })
 
     it("Auto Update button", async () => {
+        jest.useFakeTimers({ now: new Date("2023-10-02T14:09:23.999Z") });
         await act( async () => {
             let now = (new Date()).toLocaleString('pt-BR');
+            await handlers.updateEndNow();
             render(
                 <Provider store={store}>
                     <Controls/>
@@ -171,7 +178,6 @@ describe('Controls Component', () => {
             console.log(now)
             let now_rb = screen.getByText(now)
             expect(now_rb).toBeInTheDocument()
-            jest.useFakeTimers();
             setTimeout(() => {
                 now = (new Date()).toLocaleString('pt-BR');
             }, 5000);
