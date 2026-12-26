@@ -34,6 +34,8 @@ const EVERY_TWO_MINUTES: Sample[] = [
   ["14:58:00", 58],
 ];
 
+const HUNDRED_HIGHER = EVERY_TWO_MINUTES.map(([time, value]): Sample => [time, value + 100]);
+
 const today = (time: string) => new Date(`2024-03-10T${time}Z`);
 
 function answerLikeTheArchiver(samples: Sample[], url: string): ArchiverReply {
@@ -733,17 +735,38 @@ describe("late answers", () => {
   });
 
   it("does not mix up the requests of different PVs", async () => {
-    const { control, plot, holdAnswers, pointsOf } = await openViewer();
+    const { archiver, control, plot, pointsOf } = await openViewer();
     await plot(PV);
     await plot(OTHER_PV);
-    const releases = holdAnswers();
+    const releases: (() => void)[] = [];
+    archiver.handle(
+      ({ url }) =>
+        new Promise<ArchiverReply>((resolve) => {
+          const samples = url.includes(OTHER_PV) ? HUNDRED_HIGHER : EVERY_TWO_MINUTES;
+          releases.push(() => resolve(answerLikeTheArchiver(samples, url)));
+        })
+    );
     control.updateAllPlots(true);
     await settle();
     releases[1]();
     releases[0]();
     await settle();
-    expect(pointsOf(PV)).toHaveLength(6);
-    expect(pointsOf(OTHER_PV)).toHaveLength(6);
+    expect(pointsOf(PV)).toEqual([
+      "14:50:00=50",
+      "14:52:00=52",
+      "14:54:00=54",
+      "14:56:00=56",
+      "14:58:00=58",
+      "15:00:00=58",
+    ]);
+    expect(pointsOf(OTHER_PV)).toEqual([
+      "14:50:00=150",
+      "14:52:00=152",
+      "14:54:00=154",
+      "14:56:00=156",
+      "14:58:00=158",
+      "15:00:00=158",
+    ]);
   });
 });
 
