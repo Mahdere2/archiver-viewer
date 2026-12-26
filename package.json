@@ -6,6 +6,10 @@
   "main": "init",
   "author": "SwC",
   "license": "GPLv3",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
   "browserslist": [
     "> 0.5% in BR, Firefox ESR, not dead"
   ],
@@ -26,7 +30,6 @@
     "file-saver": "1.3.8",
     "jest-environment-jsdom": "^29.7.0",
     "lz-string": "^1.5.0",
-    "node-sass": "^8.0.0",
     "react": "16.9.0",
     "react-bootstrap-icons": "^1.11.6",
     "react-datepicker": "2.9.6",
@@ -37,7 +40,6 @@
     "redux": "4.0.5",
     "redux-logger": "3.0.6",
     "regenerator-runtime": "0.13.7",
-    "sass-loader": "^13.2.2",
     "style-loader": "3.3.1",
     "styled-components": "5.2.1",
     "styled-icons": "10.22.0",
@@ -46,7 +48,7 @@
   },
   "devDependencies": {
     "@babel/cli": "^7.12.1",
-    "@babel/core": "7.13.x",
+    "@babel/core": "^7.28.0",
     "@babel/node": "7.13.x",
     "@babel/plugin-proposal-class-properties": "7.13.x",
     "@babel/plugin-transform-async-to-generator": "7.13.x",
@@ -106,17 +108,17 @@
     ]
   },
   "scripts": {
-    "update-browserslist": "npx browserslist@latest --update-db",
-    "info": "npm run info:circular; npm run info:orphans; npm run info:leaves",
-    "info:deps": "npx madge --image graph.svg ./src/",
-    "info:circular": "npx madge --circular ./src/  || true",
-    "info:orphans": "npx madge --orphans ./src/  || true",
-    "info:leaves": "npx madge --leaves ./src/ || true",
+    "update-browserslist": "pnpm dlx browserslist@latest --update-db",
+    "info": "pnpm run info:circular; pnpm run info:orphans; pnpm run info:leaves",
+    "info:deps": "madge --image graph.svg ./src/",
+    "info:circular": "madge --circular ./src/  || true",
+    "info:orphans": "madge --orphans ./src/  || true",
+    "info:leaves": "madge --leaves ./src/ || true",
     "update-version": "sed -i -e \"s,const version =.*,const version = \\\"$(date -I)-$(git rev-parse --short HEAD)\\\";,g\" ./src/components/Footer/index.tsx",
-    "lint": "npx eslint src/lib/*",
-    "build": "rm -rfv build/*; npm run update-version; NODE_ENV=production npx webpack",
-    "start": "npm run update-version; NODE_ENV=development npx webpack serve --host 127.0.0.1 --https",
-    "build:analyze": "npm run build -- --env.addons=bundleanalyzer",
+    "lint": "eslint src/lib/*",
+    "build": "rm -rfv build/*; pnpm run update-version; NODE_ENV=production webpack",
+    "start": "pnpm run update-version; NODE_ENV=development webpack serve --host 127.0.0.1 --https",
+    "build:analyze": "pnpm run build --env.addons=bundleanalyzer",
     "test": "jest"
   }
 }

@@ -1,31 +1,26 @@
-FROM node:16.13.0-buster as builder
+FROM node:24-slim AS builder
 
-RUN set -x; apt update -y; apt install -y git;
-RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
+RUN set -ex; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends git; \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /home/node/app
+RUN chown node:node /home/node/app
 
-COPY package*.json ./
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm install --global "$(node -p "require('./package.json').packageManager")"
 
-RUN npm install --loglevel verbose
+USER node
+RUN pnpm install --frozen-lockfile
 
 COPY --chown=node:node .git                        .git
 COPY --chown=node:node tsconfig.json               tsconfig.json
 COPY --chown=node:node .babelrc                    .babelrc
-COPY --chown=node:node .eslintrc.js                .eslintrc.js
-COPY --chown=node:node .prettierignore             .prettierignore
-COPY --chown=node:node .prettierrc                 .prettierrc
-COPY --chown=node:node imgs                        imgs
 COPY --chown=node:node src                         src
 COPY --chown=node:node webpack.config.babel.js     webpack.config.babel.js
 
-ENV NODE_ENV release
-USER node
-RUN set -ex;\
-    mkdir -p -v build; \
-    pwd; ls -la; \
-    npm run build;
-RUN rm --recursive --verbose .git
+RUN pnpm run build
 
 FROM nginx:1.18-alpine
 

@@ -1,11 +1,11 @@
 {
   "tasks": [
     {
-      "type": "npm",
-      "script": "start",
+      "type": "shell",
+      "command": "pnpm start",
       "problemMatcher": [],
-      "label": "npm: start",
-      "detail": "npx webpack serve --host 127.0.0.1 --https"
+      "label": "pnpm: start",
+      "detail": "webpack serve --host 127.0.0.1 --https"
     }
   ]
 }

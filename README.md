@@ -8,7 +8,16 @@ Using docker:
 ```bash
 docker-compose up build
 ```
-For development purposes one may use docker containers or npm.
+## Development
+
+Requires the Node.js version in `.node-version` and [pnpm](https://pnpm.io/installation).
+
+```bash
+pnpm install
+pnpm start
+pnpm test
+pnpm run build
+```
 
 ![Chart](./imgs/chart.png)
 ![SearchResults](./imgs/menu.png)
